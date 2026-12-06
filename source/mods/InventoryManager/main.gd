@@ -17,7 +17,8 @@ extends Node
 #    open tab has such entries, this recounts the pages from what is really shown and redraws the page. It does nothing
 #    when there are none (the game's own pages are right then), and it never changes the inventory itself.
 
-const VERSION = "1.2.1"
+const VERSION = "1.2.2"
+const LOG_FILE = "user://InventoryManager.log"   # %APPDATA%\\Godot\\app_userdata\\webfishing_2_newver\\ on Windows
 
 const CHEST_ID = "treasure_chest"
 const DELETABLE_IDS = ["ringbox"]        # sold in the general shop
@@ -234,11 +235,30 @@ func _fix_pages():
 		for id in hidden.keys():
 			ids.append(str(id) + " x" + str(hidden[id]))
 		var list = PoolStringArray(ids).join(", ")
-		print("[InventoryManager] the ", tab, " tab has ", hidden_count, " hidden entries the game counts as pages (", list, "); showing ", shown.size(), " items in ", last_page + 1, " pages")
-		# GDScript prints go to the game's own log, not GDWeave.log, so the ids are also shown once in a pop-up
+		var line = "the " + str(tab) + " tab has " + str(hidden_count) + " hidden entries the game counts as pages (" + list + "); showing " + str(shown.size()) + " items in " + str(last_page + 1) + " pages"
+		print("[InventoryManager] ", line)
+		_write_log(line)
+		# a mod written in GDScript can't write to GDWeave.log (that is the C# loader's file), so the same is in its own
+		# log file and shown once in a pop-up
 		if list != told_hidden and data.has_method("_send_notification"):
 			told_hidden = list
 			data._send_notification("hidden inventory entries (" + str(tab) + "): " + list.left(90), 1)
+
+
+func _write_log(line):
+	var f = File.new()
+	var mode = File.READ_WRITE if f.file_exists(LOG_FILE) else File.WRITE
+	if mode == File.READ_WRITE and f.open(LOG_FILE, File.READ) == OK:
+		var big = f.get_len() > 100000   # start over rather than grow forever
+		f.close()
+		if big:
+			mode = File.WRITE
+	if f.open(LOG_FILE, mode) != OK:
+		return
+	f.seek_end()
+	var t = OS.get_datetime()
+	f.store_line("%04d-%02d-%02d %02d:%02d:%02d [InventoryManager %s] %s" % [t["year"], t["month"], t["day"], t["hour"], t["minute"], t["second"], VERSION, line])
+	f.close()
 
 
 func _set_page_controls(page, last_page):
