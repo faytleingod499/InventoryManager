@@ -6,6 +6,8 @@ It checks which items can be deleted, the two-click confirm, stacks, favorites, 
 
 `e_hotbar.gd` checks the bigger hotbar: slots added, row centered, keys 6-0 (and the keypad), locked while typing or in a menu, binding from the inventory, new HUD, another hotbar mod. A headless run can't press real keys, so the mod is given the key states (`key_override`).
 
+`e_pages.gd` checks the page fix with the game's own paging code (generated into `stubs/inventory_pages.gd`): it first reproduces a four-page inventory with only 40 shown items, then checks two pages, no repeats, Next/Previous, items changing and the no-hidden-entries case.
+
 `v_inv.gd` renders the buttons on a mock of the inventory screen (needs the windowed Godot build and `xvfb-run`, set `OUT=<folder>`).
 The mock uses the HUD's real anchors and margins, but approximate colors and the default font.
 The game's base size is 1920x1080 with 2D stretch, so judge the layout at 1920x1080.

@@ -1,8 +1,8 @@
 {
     "name": "Inventory_Manager",
-    "version_number": "1.1.0",
+    "version_number": "1.2.0",
     "website_url": "https://github.com/faytleingod499/InventoryManager",
-    "description": "Delete drinks and ring boxes, open all treasure chests at once, and add five more hotbar slots (6-0) that stay locked while you type. Client side, works on any server. This mod was created with the assistance of AI.",
+    "description": "Delete drinks and ring boxes, open all treasure chests at once, add five more hotbar slots (6-0) that lock while you type, and fix inventory pages that come out blank or repeat items. This mod was coded with AI.",
     "dependencies": [
         "NotNet-GDWeave-2.0.14"
     ]

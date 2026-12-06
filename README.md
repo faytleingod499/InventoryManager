@@ -1,8 +1,8 @@
 # Inventory Manager
 
-Things the inventory screen and hotbar are missing: a **Delete** button, **Open all chests**, and **five more hotbar slots**.
+Things the inventory screen and hotbar are missing: a **Delete** button, **Open all chests**, **five more hotbar slots**, and a **fix for inventory pages** that come out blank or repeat items.
 
-*This mod was created with the assistance of AI.*
+*This mod was coded with AI.*
 
 - Client side only: nothing is sent to other players, and it works on any server.
 - No menu and nothing to set up. The buttons appear in the info panel at the bottom right of the inventory screen.
@@ -29,6 +29,14 @@ Five more hotbar slots, **6 7 8 9 0**, added to the right of the game's five. Th
 - **Putting an item on a slot:** open the inventory, rest the mouse on an item and press 6, 7, 8, 9 or 0, exactly like 1-5. The keypad numbers work too. The inventory's tooltips and labels say 1-0 / 0 to match.
 - Your bindings are saved with the rest of your hotbar.
 - **Use only one hotbar mod.** If another mod has already added slots, Inventory Manager leaves the hotbar alone (it writes a line in the GDWeave log), but two expanding mods are best avoided anyway.
+
+## Page fix
+
+If your inventory has more pages than it should, some pages are nearly empty, or an item shows up on several pages, this is why: the game works out the number of pages from every entry of the tab, including hidden ones it never draws, and draws each page from a fixed starting point, so a page with hidden entries is short and reaches into the next page's items. Inventory Manager recounts the pages from what is really shown and redraws the page, so each item appears once and the page counter is right (for example 2 / 2 instead of 4 / 4).
+
+- It only steps in when the open tab has hidden entries. With none, the game's own pages are left alone.
+- It never changes or removes anything in your inventory, only what is displayed.
+- It writes one line to the GDWeave log naming the hidden entries it found (their item ids and how many), which shows which mod they come from.
 
 ## Works with other inventory mods
 

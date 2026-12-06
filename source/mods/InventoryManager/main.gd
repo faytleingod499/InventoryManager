@@ -12,8 +12,12 @@ extends Node
 #    they look the same, with the whole row staying centred. The keys follow the game's own rule for 1-5: they do
 #    nothing while you type in chat or have a menu open. In the inventory, hover an item and press 6-0 to put it there.
 #    Not used if another mod has already added slots to the hotbar.
+#  - Page fix: the game counts hidden entries when it works out how many inventory pages there are and where each page
+#    starts, but doesn't draw them, so pages can come out blank, or show items that are also on the page before. When the
+#    open tab has such entries, this recounts the pages from what is really shown and redraws the page. It does nothing
+#    when there are none (the game's own pages are right then), and it never changes the inventory itself.
 
-const VERSION = "1.1.0"
+const VERSION = "1.2.0"
 
 const CHEST_ID = "treasure_chest"
 const DELETABLE_IDS = ["ringbox"]        # sold in the general shop
@@ -58,12 +62,16 @@ var last_sig = ""
 var hotbar = null       # the game's hotbar row (HBoxContainer) when my slots are in it
 var hotbar_foreign = null  # a hotbar row some other mod already changed: left alone
 var key_was_down = [false, false, false, false, false]
+var pages_note = ""     # what was last written to the log about hidden entries (so it is written once per change)
+var slot_scene = null   # the game's inventory slot scene, loaded on first use
+var slot_factory = null # tests only: makes a slot when the game's scene isn't there
 
 
 func _process(delta):
 	clock += delta
 	_hotbar_keys()
 	if inv != null and is_instance_valid(inv):
+		_fix_pages()
 		_follow_mouse()
 	poll += delta
 	if poll < POLL:
@@ -160,6 +168,113 @@ func _tick():
 		panel_stale = false
 	_update_ui()
 	_fix_hotbar_hints()
+
+
+# ---------------------------------------------------------------------------------------------------- page fix
+
+# How the game pages the inventory (inventory.gd `_refresh`): the entries of the open tab are listed (hidden ones too),
+# the page count is that list divided by the page size, and page N is drawn from entry N*size onward, skipping hidden
+# entries without counting them toward the page. So with hidden entries a page draws too few items and reaches into the
+# next page's entries (the same item turns up on several pages), and the last pages are almost empty.
+func _fix_pages():
+	if not inv.is_visible_in_tree():
+		return
+	var grid = inv.get("item_grid")
+	var data = get_node_or_null("/root/PlayerData")
+	var globals = get_node_or_null("/root/Globals")
+	if typeof(grid) != TYPE_OBJECT or not is_instance_valid(grid) or data == null or globals == null:
+		return
+	var per = inv.get("items_per_page")
+	var tab = inv.get("tab_type")
+	var cur = inv.get("page")   # the game's clamp() makes this a float
+	if (typeof(per) != TYPE_INT and typeof(per) != TYPE_REAL) or per <= 0 or tab == null or (typeof(cur) != TYPE_INT and typeof(cur) != TYPE_REAL):
+		return
+	per = int(per)
+	var shown = []     # entries the game would draw
+	var hidden = {}    # id -> how many hidden entries
+	var hidden_count = 0
+	for item in data.inventory:
+		if typeof(item) != TYPE_DICTIONARY or not globals.item_data.has(item.get("id")):
+			continue
+		var res = globals.item_data[item["id"]]["file"]
+		if res.category != tab:
+			continue
+		if res.item_is_hidden:
+			hidden_count += 1
+			hidden[item["id"]] = hidden.get(item["id"], 0) + 1
+		else:
+			shown.append(item)
+	if hidden_count == 0:
+		pages_note = ""
+		return   # nothing hidden: the game's own paging is right, leave it alone
+	var last_page = max(0, int(ceil(shown.size() / float(per))) - 1)
+	var page = int(clamp(cur, 0, last_page))
+	inv.page = page
+	var want = []
+	for i in range(page * per, min(shown.size(), (page + 1) * per)):
+		want.append(shown[i])
+	var have = []
+	for c in grid.get_children():
+		if not c.is_queued_for_deletion():
+			have.append(c.get("saved_ref"))
+	var same = have.size() == want.size()
+	if same:
+		for i in range(want.size()):
+			if have[i] != want[i]["ref"]:
+				same = false
+				break
+	if not same:
+		_draw_page(grid, want, data)
+	_set_page_controls(page, last_page)
+	var note = str(hidden_count) + "/" + str(shown.size()) + "/" + str(tab)
+	if note != pages_note:
+		pages_note = note
+		var ids = []
+		for id in hidden.keys():
+			ids.append(str(id) + " x" + str(hidden[id]))
+		print("[InventoryManager] the ", tab, " tab has ", hidden_count, " hidden entries the game counts as pages (", PoolStringArray(ids).join(", "), "); showing ", shown.size(), " items in ", last_page + 1, " pages")
+
+
+func _set_page_controls(page, last_page):
+	var label = inv.get_node_or_null("Panel/HBoxContainer/Label")
+	if label != null:
+		label.text = str(page + 1) + " / " + str(last_page + 1)
+	var prev = inv.get("prev_page")
+	var next = inv.get("next_page")
+	if typeof(prev) == TYPE_OBJECT and is_instance_valid(prev):
+		prev.disabled = page == 0
+	if typeof(next) == TYPE_OBJECT and is_instance_valid(next):
+		next.disabled = last_page <= page
+
+
+# draws the slots like the game's own `_refresh` does
+func _draw_page(grid, items, data):
+	for c in grid.get_children():
+		grid.remove_child(c)
+		c.queue_free()
+	inv.hovered_slot = null
+	for item in items:
+		var button = _new_slot()
+		if button == null:
+			return
+		grid.add_child(button)
+		button._setup_item(item["ref"])
+		button.slot = data.inventory.find(item)
+		var screen = inv.owner if inv.owner != null else inv
+		button.connect("pressed", screen, "_item_pressed", [item])
+		button.connect("_right_click", inv, "_item_locked", [item["ref"]])
+		button.connect("mouse_entered", inv, "_item_entered", [button, item])
+		button.connect("mouse_exited", inv, "_item_exited", [button])
+
+
+func _new_slot():
+	if slot_factory != null:
+		return slot_factory.call_func()
+	if slot_scene == null:
+		slot_scene = load("res://Scenes/HUD/inventory_item.tscn")
+	if slot_scene == null:
+		return null
+	return slot_scene.instance()
 
 
 # ---------------------------------------------------------------------------------------------------- bigger hotbar

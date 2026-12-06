@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 GODOT=${GODOT:-/home/claude/godot/Godot_v3.5.3-stable_linux_headless.64}
 ./make_stubs.sh
-for t in e_inv e_hotbar; do
+for t in e_inv e_hotbar e_pages; do
   echo "##### $t"
   timeout 120 "$GODOT" --path . -s $t.gd 2>&1 | grep -v "^Godot Engine\|^$\|getting unowned cosmetic\|locked$" || true
 done
