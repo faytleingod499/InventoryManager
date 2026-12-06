@@ -36,7 +36,7 @@ If your inventory has more pages than it should, some pages are nearly empty, or
 
 - It only steps in when the open tab has hidden entries. With none, the game's own pages are left alone.
 - It never changes or removes anything in your inventory, only what is displayed.
-- It writes one line to the GDWeave log naming the hidden entries it found (their item ids and how many), which shows which mod they come from.
+- It shows one pop-up naming the hidden entries it found (their item ids and how many) and writes the same to the game's log, which shows which mod they come from.
 
 ## Works with other inventory mods
 

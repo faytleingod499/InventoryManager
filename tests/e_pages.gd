@@ -137,6 +137,11 @@ func run():
 	yield(create_timer(0.4), "timeout")   # the mod looks for the screen every 0.1 s
 	inv._refresh(0)
 	yield(frames(), "completed")
+	var told = []
+	for note in PD.notifications:
+		if str(note[0]).find("hidden inventory entries") != -1:
+			told.append(note[0])
+	check(told.size() == 1 and str(told[0]).find("ghost x34") != -1, "one pop-up names the hidden entries: " + str(told))
 	check(label() == "1 / 2", "label says 1 / 2: " + label())
 	check(refs() == shown_refs.slice(0, 23), "page 1 shows the first 24 shown items in order")
 	check(inv.prev_page.disabled and not inv.next_page.disabled, "previous disabled, next enabled")

@@ -1,3 +1,2 @@
-## 1.2.0
-- Fixed: inventory pages that came out blank or repeated items from the page before (the game counts hidden entries as pages). The pages are now counted from what is really shown, and the log names the hidden entries.
-- Changed: the AI note now says "This mod was coded with AI."
+## 1.2.1
+- The page fix now shows a pop-up naming the hidden inventory entries it found (once per session), so you can see which mod adds them.

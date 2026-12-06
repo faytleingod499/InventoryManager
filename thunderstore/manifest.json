@@ -1,6 +1,6 @@
 {
     "name": "Inventory_Manager",
-    "version_number": "1.2.0",
+    "version_number": "1.2.1",
     "website_url": "https://github.com/faytleingod499/InventoryManager",
     "description": "Delete drinks and ring boxes, open all treasure chests at once, add five more hotbar slots (6-0) that lock while you type, and fix inventory pages that come out blank or repeat items. This mod was coded with AI.",
     "dependencies": [

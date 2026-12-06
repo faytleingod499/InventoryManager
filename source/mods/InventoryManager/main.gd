@@ -17,7 +17,7 @@ extends Node
 #    open tab has such entries, this recounts the pages from what is really shown and redraws the page. It does nothing
 #    when there are none (the game's own pages are right then), and it never changes the inventory itself.
 
-const VERSION = "1.2.0"
+const VERSION = "1.2.1"
 
 const CHEST_ID = "treasure_chest"
 const DELETABLE_IDS = ["ringbox"]        # sold in the general shop
@@ -62,6 +62,7 @@ var last_sig = ""
 var hotbar = null       # the game's hotbar row (HBoxContainer) when my slots are in it
 var hotbar_foreign = null  # a hotbar row some other mod already changed: left alone
 var key_was_down = [false, false, false, false, false]
+var told_hidden = ""    # the hidden entries already shown in a pop-up this session
 var pages_note = ""     # what was last written to the log about hidden entries (so it is written once per change)
 var slot_scene = null   # the game's inventory slot scene, loaded on first use
 var slot_factory = null # tests only: makes a slot when the game's scene isn't there
@@ -232,7 +233,12 @@ func _fix_pages():
 		var ids = []
 		for id in hidden.keys():
 			ids.append(str(id) + " x" + str(hidden[id]))
-		print("[InventoryManager] the ", tab, " tab has ", hidden_count, " hidden entries the game counts as pages (", PoolStringArray(ids).join(", "), "); showing ", shown.size(), " items in ", last_page + 1, " pages")
+		var list = PoolStringArray(ids).join(", ")
+		print("[InventoryManager] the ", tab, " tab has ", hidden_count, " hidden entries the game counts as pages (", list, "); showing ", shown.size(), " items in ", last_page + 1, " pages")
+		# GDScript prints go to the game's own log, not GDWeave.log, so the ids are also shown once in a pop-up
+		if list != told_hidden and data.has_method("_send_notification"):
+			told_hidden = list
+			data._send_notification("hidden inventory entries (" + str(tab) + "): " + list.left(90), 1)
 
 
 func _set_page_controls(page, last_page):
