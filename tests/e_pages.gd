@@ -141,15 +141,14 @@ func run():
 	yield(frames(), "completed")
 	var told = []
 	for note in PD.notifications:
-		if str(note[0]).find("hidden inventory entries") != -1:
-			told.append(note[0])
-	check(told.size() == 1 and str(told[0]).find("ghost x34") != -1, "one pop-up names the hidden entries: " + str(told))
+		told.append(note[0])
+	check(told.empty(), "no pop-up is shown to the player: " + str(told))
 	var lf = File.new()
 	var logged = ""
 	if lf.open(mod.LOG_FILE, File.READ) == OK:
 		logged = lf.get_as_text()
 		lf.close()
-	check(logged.find("ghost x34") != -1 and logged.find("[InventoryManager 1.2.2]") != -1, "the same is written to the mod's log file: " + logged.strip_edges())
+	check(logged.find("ghost x34") != -1 and logged.find("[InventoryManager " + mod.VERSION + "]") != -1, "the same is written to the mod's log file: " + logged.strip_edges())
 	check(label() == "1 / 2", "label says 1 / 2: " + label())
 	check(refs() == shown_refs.slice(0, 23), "page 1 shows the first 24 shown items in order")
 	check(inv.prev_page.disabled and not inv.next_page.disabled, "previous disabled, next enabled")

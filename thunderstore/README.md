@@ -36,7 +36,7 @@ If your inventory has more pages than it should, some pages are nearly empty, or
 
 - It only steps in when the open tab has hidden entries. With none, the game's own pages are left alone.
 - It never changes or removes anything in your inventory, only what is displayed.
-- It shows one pop-up naming the hidden entries it found (their item ids and how many) and saves the same line to `InventoryManager.log` in the game's data folder (`%APPDATA%\Godot\app_userdata\webfishing_2_newver`), which shows which mod they come from. (A GDScript mod can't write to GDWeave.log.)
+- It saves a line naming the hidden entries it found (their item ids and how many) to `InventoryManager.log` in the game's data folder (`%APPDATA%\Godot\app_userdata\webfishing_2_newver`), which shows which mod they come from. Nothing is shown in game. (A GDScript mod can't write to GDWeave.log.)
 
 ## Works with other inventory mods
 

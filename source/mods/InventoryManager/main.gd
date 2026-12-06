@@ -17,7 +17,7 @@ extends Node
 #    open tab has such entries, this recounts the pages from what is really shown and redraws the page. It does nothing
 #    when there are none (the game's own pages are right then), and it never changes the inventory itself.
 
-const VERSION = "1.2.2"
+const VERSION = "1.2.3"
 const LOG_FILE = "user://InventoryManager.log"   # %APPDATA%\\Godot\\app_userdata\\webfishing_2_newver\\ on Windows
 
 const CHEST_ID = "treasure_chest"
@@ -63,7 +63,6 @@ var last_sig = ""
 var hotbar = null       # the game's hotbar row (HBoxContainer) when my slots are in it
 var hotbar_foreign = null  # a hotbar row some other mod already changed: left alone
 var key_was_down = [false, false, false, false, false]
-var told_hidden = ""    # the hidden entries already shown in a pop-up this session
 var pages_note = ""     # what was last written to the log about hidden entries (so it is written once per change)
 var slot_scene = null   # the game's inventory slot scene, loaded on first use
 var slot_factory = null # tests only: makes a slot when the game's scene isn't there
@@ -238,11 +237,8 @@ func _fix_pages():
 		var line = "the " + str(tab) + " tab has " + str(hidden_count) + " hidden entries the game counts as pages (" + list + "); showing " + str(shown.size()) + " items in " + str(last_page + 1) + " pages"
 		print("[InventoryManager] ", line)
 		_write_log(line)
-		# a mod written in GDScript can't write to GDWeave.log (that is the C# loader's file), so the same is in its own
-		# log file and shown once in a pop-up
-		if list != told_hidden and data.has_method("_send_notification"):
-			told_hidden = list
-			data._send_notification("hidden inventory entries (" + str(tab) + "): " + list.left(90), 1)
+		# a mod written in GDScript can't write to GDWeave.log (the C# loader's file), so it has its own log file;
+		# nothing is shown in game, other players never see it
 
 
 func _write_log(line):
